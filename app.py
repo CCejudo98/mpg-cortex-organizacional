@@ -40,14 +40,16 @@ st.markdown("""
     }
     section[data-testid="stSidebar"] .stMarkdown, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h4, section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] span {
         color: #ffffff !important;
-    }
-    h1, h2, h3, h4, h5, h6, label, p, span {
-        color: #ffffff !important;
-        font-weight: 600 !important;
-    }
-    .stNumberInput input, .stTextInput input, .stSelectbox div {
+    .stNumberInput input, .stTextInput input {
         background-color: #f8fafc !important;
         color: #0f172a !important;
+        border-radius: 6px !important;
+    }
+    .stSelectbox [data-baseweb="select"] > div, .stMultiSelect [data-baseweb="select"] > div {
+        background-color: #1e202b !important;
+        border: 1px solid #334155 !important;
+        border-radius: 6px !important;
+    }
         border-radius: 6px !important;
     }
     hr { border-top: 1px solid #262730 !important; }
