@@ -56,7 +56,7 @@ def preparar_datos_desde_neon(df_hist: pd.DataFrame, lambda_entorno: float = 1.0
     ).rename(columns={'foco': 'proceso'})
 
     master['tasa_inestabilidad'] = ((master['desvios_spc'] / master['muestras'].replace(0, 1)) * 100).round(1)
-    master['criticidad_normativa'] = (50.0 * lambda_entorno).clip(0, 100).round(1)
+   master['criticidad_normativa'] = round(float(np.clip(50.0 * lambda_entorno, 0, 100)), 1)
 
     # Índice de Sexta Onda: combina eficiencia exergética real (e_in vs e_out) y estabilidad SPC
     estabilidad = (100 - master['tasa_inestabilidad']).clip(0, 100)
