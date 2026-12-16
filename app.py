@@ -22,7 +22,7 @@ COSTOS_ENTROPIA_SERVICIOS = {
     "S2_friccion_com": 1200.0
 }
 
-st.set_page_config(page_title="GAC - Córtex Organizacional", page_icon="🧠", layout="wide")
+st.set_page_config(page_title="Metric & Power Group - Córtex Organizacional", page_icon="🧠", layout="wide")
 
 # ==========================================
 # CÁPSULA ESTÉTICA: CARBONO Y GRAFITO PURO
@@ -58,7 +58,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("🧠 CÓRTEX ORGANIZACIONAL: MOTOR DE EFICIENCIA OPERATIVA")
-st.caption("GAC Consultoría // Automatización de Estándares de Calidad e Inteligencia de Sistemas.")
+st.caption("Metric & Power Group // Automatización de Estándares de Calidad e Inteligencia de Sistemas.")
 
 # ==========================================
 # CONEXIÓN A LA BASE DE DATOS Y MIGRACIÓN SÍNCRONA
@@ -165,7 +165,7 @@ if subsistema_activo == "Módulo 1: Flujo Operativo (Lean & Gemba)":
     st.markdown("---")
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.markdown(f'<div style="background-color: #1c1d26; padding: 25px; border-radius: 8px; border: 1px solid #2d2e3a;"><span style="font-size: 12px; text-transform: uppercase; color: #94a3b8;">Eficiencia de Flujo Continuo</span><p style="font-size: 32px; font-weight: bold; color: #34d399 !important; margin: 0;">{eficiencia_real:.1f}%</p></div>', unsafe_allow_html=True)
+       st.markdown(f'<div style="background-color: #142e1b; padding: 25px; border-radius: 8px; border: 1px solid #1e5a2c;"><span style="color: #34d399 !important; font-size: 12px; text-transform: uppercase;">Ahorro Retenido por M&PG (70%)</span><p style="font-size: 32px; font-weight: bold; color: #34d399 !important; margin: 0;">${ahorro_potencial:,.2f} MXN</p></div>', unsafe_allow_html=True)
     with c2:
         st.markdown(f'<div style="background-color: #1c1d26; padding: 25px; border-radius: 8px; border: 1px solid #451a1a;"><span style="font-size: 12px; text-transform: uppercase; color: #fca5a5;">Fuga Financiera Anual</span><p style="font-size: 32px; font-weight: bold; color: #f87171 !important; margin: 0;">${perdida_anual:,.2f} MXN</p></div>', unsafe_allow_html=True)
     with c3:
