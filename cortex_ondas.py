@@ -8,22 +8,41 @@ import plotly.express as px
 # ==============================================================================
 
 def preparar_datos_desde_neon(df_hist: pd.DataFrame, lambda_entorno: float = 1.0) -> pd.DataFrame:
-    """
-    Transforma los registros reales de la tabla 'metric_history' (PostgreSQL Neon)
-    en la matriz de diagnóstico de fase (5ª Onda vs. 6ª Onda), entropía y riesgo.
-    """
     if df_hist.empty:
-        # Datos semilla de demostración si la tabla aún no tiene suficientes registros
         return pd.DataFrame([
-            {"sector": "Operaciones Centrales", "proceso": "Producción y Fábrica", "periodo": "Sem-01",
-             "friccion_total": 4200.0, "eficiencia_prom": 78.5, "tasa_inestabilidad": 12.0,
-             "criticidad_normativa": 75.0, "indice_sexta_onda": 68.4, "regimen_onda": "6ª Onda (Nodo Transductivo)"},
-            {"sector": "Soporte y Administración", "proceso": "Gestión Documental", "periodo": "Sem-01",
-             "friccion_total": 8900.0, "eficiencia_prom": 46.0, "tasa_inestabilidad": 38.0,
-             "criticidad_normativa": 45.0, "indice_sexta_onda": 34.2, "regimen_onda": "5ª Onda (Cola Entrópica)"},
-            {"sector": "Logística y Cumplimiento", "proceso": "Aseguramiento ISO", "periodo": "Sem-01",
-             "friccion_total": 6100.0, "eficiencia_prom": 62.0, "tasa_inestabilidad": 24.0,
-             "criticidad_normativa": 82.0, "indice_sexta_onda": 52.8, "regimen_onda": "Transición (Fricción de Arranque)"}
+            {
+                "sector": "Operaciones Centrales",
+                "proceso": "Producción y Fábrica",
+                "periodo": "Sem-01",
+                "friccion_total": 4200.0,
+                "eficiencia_prom": 78.5,
+                "tasa_inestabilidad": 12.0,
+                "criticidad_normativa": 75.0,
+                "indice_sexta_onda": 68.4,
+                "regimen_onda": "6ª Onda (Nodo Transductivo)"
+            },
+            {
+                "sector": "Soporte y Administración",
+                "proceso": "Gestión Documental",
+                "periodo": "Sem-01",
+                "friccion_total": 8900.0,
+                "eficiencia_prom": 46.0,
+                "tasa_inestabilidad": 38.0,
+                "criticidad_normativa": 45.0,
+                "indice_sexta_onda": 34.2,
+                "regimen_onda": "5ª Onda (Cola Entrópica)"
+            },
+            {
+                "sector": "Logística y Cumplimiento",
+                "proceso": "Aseguramiento ISO",
+                "periodo": "Sem-01",
+                "friccion_total": 6100.0,
+                "eficiencia_prom": 62.0,
+                "tasa_inestabilidad": 24.0,
+                "criticidad_normativa": 82.0,
+                "indice_sexta_onda": 52.8,
+                "regimen_onda": "Transición (Fricción de Arranque)"
+            }
         ])
 
     df = df_hist.copy()
@@ -31,7 +50,6 @@ def preparar_datos_desde_neon(df_hist: pd.DataFrame, lambda_entorno: float = 1.0
     df['timestamp'] = pd.to_datetime(df['timestamp'], errors='coerce')
     df['periodo'] = df['timestamp'].dt.strftime('%Y-%m-%d').fillna('Histórico')
 
-    # Mapeo de Foco Metabólico hacia Sector Estratégico
     mapa_sector = {
         "Producción y Fábrica": "Manufactura y Operaciones",
         "Administración y Finanzas": "Gobernanza y Cumplimiento",
@@ -40,13 +58,11 @@ def preparar_datos_desde_neon(df_hist: pd.DataFrame, lambda_entorno: float = 1.0
     }
     df['sector'] = df['foco'].map(mapa_sector).fillna(df['foco'])
 
-    # Cálculo de desviación SPC (±1σ) sobre la eficiencia registrada
     media_global = df['efficiency'].mean()
     std_global = df['efficiency'].std() if len(df) > 1 else 5.0
     std_global = max(std_global, 1.0)
     df['fuera_control'] = (df['efficiency'] < (media_global - std_global)).astype(int)
 
-    # Agregación por Sector, Proceso (foco) y Periodo (fecha)
     master = df.groupby(['sector', 'foco', 'periodo'], as_index=False).agg(
         friccion_total=('e_out', 'sum'),
         energia_in=('e_in', 'sum'),
@@ -56,9 +72,8 @@ def preparar_datos_desde_neon(df_hist: pd.DataFrame, lambda_entorno: float = 1.0
     ).rename(columns={'foco': 'proceso'})
 
     master['tasa_inestabilidad'] = ((master['desvios_spc'] / master['muestras'].replace(0, 1)) * 100).round(1)
-   master['criticidad_normativa'] = round(float(np.clip(50.0 * lambda_entorno, 0, 100)), 1)
+    master['criticidad_normativa'] = round(float(np.clip(50.0 * lambda_entorno, 0, 100)), 1)
 
-    # Índice de Sexta Onda: combina eficiencia exergética real (e_in vs e_out) y estabilidad SPC
     estabilidad = (100 - master['tasa_inestabilidad']).clip(0, 100)
     master['indice_sexta_onda'] = (0.60 * master['eficiencia_prom'] + 0.40 * estabilidad).round(1)
 
@@ -226,13 +241,9 @@ def render_mapa_sectores(df_master: pd.DataFrame):
 # ==============================================================================
 
 def generar_payload_charm(df_master: pd.DataFrame) -> dict:
-    """
-    Empaqueta el estado sistémico en un diccionario ligero para inyectarlo
-    en el prompt de C.H.A.R.M. cuando el usuario solicite un dictamen estratégico.
-    """
     top_friccion = df_master.sort_values(by='friccion_total', ascending=False).head(3)
     return {
-        "indice_global_sexta_onda": round(df_master['indice_sexta_onda'].mean(), 2),
+        "indice_global_sexta_onda": round(float(df_master['indice_sexta_onda'].mean()), 2),
         "nodos_en_cola_entropica": int((df_master['indice_sexta_onda'] < 45).sum()),
         "focos_criticos": top_friccion[['sector', 'proceso', 'regimen_onda', 'friccion_total', 'tasa_inestabilidad']].to_dict(orient='records')
     }
