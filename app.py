@@ -13,7 +13,8 @@ from cortex_ondas import (
 # ==========================================
 # VECTOR DE CONEXIÓN UNIFICADO Y SÍNCRONO
 # ==========================================
-DB_URL = "postgresql://neondb_owner:npg_4IuJofqBpE3v@ep-patient-pine-apfibhxx-pooler.c-7.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+import os
+DB_URL = st.secrets.get("DB_URL", os.getenv("DB_URL"))
 
 COSTOS_ENTROPIA_SERVICIOS = {
     "S1_retrabajo_hora": 350.0,
